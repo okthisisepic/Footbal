@@ -161,117 +161,106 @@ public class Match {
         int offTarget = 0;
         int blocked = 0;
         Spieler goalkeeper = new Spieler(50);
-        for (int i = 0; i < expectedAttacks; i++) {
-            int min = (int)((i+1 + Math.random()) * 90.0 / expectedAttacks);
+        for (int min = 1; min < 90; min++) {
             double attackQuality = attackStrength / (attackStrength + defenseStrength); //quality between 0 and 1
-            if (Math.random() < attackQuality) {
-                if (Math.random() < 0.3 + attackQuality * 0.4) {
-                    onTarget++;
-                    double rand = Math.random();
-                    Spieler randplayer;
-                    if (rand > 0.9){
-                        while (true) {
-                            randplayer = startPlayersAttackingSide.get((int) (Math.random() * startPlayersAttackingSide.size()));
-                            if (randplayer.getPosition().equals(POSITION.DEF)) {
-                                randplayer.setRating(randplayer.getRating()+0.1); break;
-                            }
-                        }
-                    }
-                    else if (rand > 0.65){
-                        while (true) {
-                            randplayer = startPlayersAttackingSide.get((int) (Math.random() * startPlayersAttackingSide.size()));
-                            if (randplayer.getPosition().equals(POSITION.MID)) {
-                                randplayer.setRating(randplayer.getRating()+0.1); break;
-                            }
-                        }
-                    }
-                    else {
-                        while (true) {
-                            randplayer = startPlayersAttackingSide.get((int) (Math.random() * startPlayersAttackingSide.size()));
-                            if (randplayer.getPosition().equals(POSITION.ATT)) {
-                                randplayer.setRating(randplayer.getRating() + 0.1); break;
-                            }
-                        }
-                    }
-                    double rand2 = Math.random();
-                    if (rand2 > 0.9){
-                        updateRating(-0.1,POSITION.ATT,startPlayersDefendingSide);
-                    }
-                    else if (rand2 > 0.65){
-                        updateRating(-0.1,POSITION.MID,startPlayersDefendingSide);
-                    }
-                    else updateRating(-0.1,POSITION.DEF,startPlayersDefendingSide);
-                        for (Spieler p : startPlayersDefendingSide) {
-                            if (p.getPosition().equals(POSITION.GK)) {
-                                    goalkeeper = p;
+            if (Math.random() < (double) expectedAttacks /90) {
+                if (Math.random() < attackQuality) {
+                    if (Math.random() < 0.3 + attackQuality * 0.4) {
+                        onTarget++;
+                        double rand = Math.random();
+                        Spieler randplayer;
+                        if (rand > 0.9) {
+                            while (true) {
+                                randplayer = startPlayersAttackingSide.get((int) (Math.random() * startPlayersAttackingSide.size()));
+                                if (randplayer.getPosition().equals(POSITION.DEF)) {
+                                    randplayer.setRating(randplayer.getRating() + 0.1);
                                     break;
                                 }
                             }
-                    double saveChance = goalkeeper.getRating() / (goalkeeper.getRating() + randplayer.getRating());
-                    if (Math.random() > saveChance) {
-                        goals++;
-                        randplayer.setRating(randplayer.getRating()+0.2);
-                        goalkeeper.setRating(goalkeeper.getRating()-0.2);
-                        eventList.add(min+"' "+randplayer.getName()+" ("+attackingTeam.getName()+") Goal");
+                        } else if (rand > 0.65) {
+                            while (true) {
+                                randplayer = startPlayersAttackingSide.get((int) (Math.random() * startPlayersAttackingSide.size()));
+                                if (randplayer.getPosition().equals(POSITION.MID)) {
+                                    randplayer.setRating(randplayer.getRating() + 0.1);
+                                    break;
+                                }
+                            }
+                        } else {
+                            while (true) {
+                                randplayer = startPlayersAttackingSide.get((int) (Math.random() * startPlayersAttackingSide.size()));
+                                if (randplayer.getPosition().equals(POSITION.ATT)) {
+                                    randplayer.setRating(randplayer.getRating() + 0.1);
+                                    break;
+                                }
+                            }
+                        }
+                        double rand2 = Math.random();
+                        if (rand2 > 0.9) {
+                            updateRating(-0.1, POSITION.ATT, startPlayersDefendingSide);
+                        } else if (rand2 > 0.65) {
+                            updateRating(-0.1, POSITION.MID, startPlayersDefendingSide);
+                        } else updateRating(-0.1, POSITION.DEF, startPlayersDefendingSide);
+                        for (Spieler p : startPlayersDefendingSide) {
+                            if (p.getPosition().equals(POSITION.GK)) {
+                                goalkeeper = p;
+                                break;
+                            }
+                        }
+                        double saveChance = goalkeeper.getRating() / (goalkeeper.getRating() + randplayer.getRating());
+                        if (Math.random() > saveChance) {
+                            goals++;
+                            randplayer.setRating(randplayer.getRating() + 0.2);
+                            goalkeeper.setRating(goalkeeper.getRating() - 0.2);
+                            eventList.add(min + "' " + randplayer.getName() + " (" + attackingTeam.getName() + ") Goal");
+                        } else goalkeeper.setRating(goalkeeper.getRating() + 0.2);
+                    } else {
+                        offTarget++;
+                        // per offTarget
+                        double rand = Math.random();
+                        if (rand > 0.9) {
+                            updateRating(-0.05, POSITION.DEF, startPlayersAttackingSide);
+                        } else if (rand > 0.65) {
+                            updateRating(-0.05, POSITION.MID, startPlayersAttackingSide);
+                        } else updateRating(-0.05, POSITION.ATT, startPlayersAttackingSide);
+                        double rand2 = Math.random();
+                        if (rand2 > 0.9) {
+                            updateRating(-0.05, POSITION.ATT, startPlayersDefendingSide);
+                        } else if (rand2 > 0.65) {
+                            updateRating(-0.05, POSITION.MID, startPlayersDefendingSide);
+                        } else updateRating(-0.05, POSITION.DEF, startPlayersDefendingSide);
                     }
-                    else goalkeeper.setRating(goalkeeper.getRating()+0.2);
                 } else {
-                    offTarget++;
-                    // per offTarget
+                    blocked++;
+                    // per blocked attack
                     double rand = Math.random();
-                    if (rand > 0.9){
-                        updateRating(-0.05,POSITION.DEF,startPlayersAttackingSide);
-                    }
-                    else if (rand > 0.65){
-                        updateRating(-0.05,POSITION.MID,startPlayersAttackingSide);
-                    }
-                    else updateRating(-0.05,POSITION.ATT,startPlayersAttackingSide);
+                    if (rand > 0.9) {
+                        updateRating(+0.1, POSITION.ATT, startPlayersDefendingSide);
+                    } else if (rand > 0.65) {
+                        updateRating(+0.1, POSITION.MID, startPlayersDefendingSide);
+                    } else updateRating(+0.1, POSITION.DEF, startPlayersDefendingSide);
                     double rand2 = Math.random();
-                    if (rand2 > 0.9){
-                        updateRating(-0.05,POSITION.ATT,startPlayersDefendingSide);
-                    }
-                    else if (rand2 > 0.65){
-                        updateRating(-0.05,POSITION.MID,startPlayersDefendingSide);
-                    }
-                    else updateRating(-0.05,POSITION.DEF,startPlayersDefendingSide);
+                    if (rand2 > 0.9) {
+                        updateRating(-0.05, POSITION.DEF, startPlayersAttackingSide);
+                    } else if (rand2 > 0.65) {
+                        updateRating(+0.1, POSITION.MID, startPlayersAttackingSide);
+                    } else updateRating(+0.1, POSITION.ATT, startPlayersAttackingSide);
+
                 }
-            } else {
-                blocked++;
                 //red card
-                if (Math.random() < 0.005){
+                if (Math.random() < 0.005) {
                     startPlayersDefendingSide = updateStartingElevenAfterRedCard(defendingTeam, startPlayersDefendingSide, min);
                 }
                 //yellow card
-                else if (Math.random() < 0.09){
+                else if (Math.random() < 0.09) {
                     startPlayersDefendingSide = updateStartingElevenAfterYellowCard(defendingTeam, startPlayersDefendingSide, min);
                 }
-
-                // per blocked attack
-                double rand = Math.random();
-                if (rand > 0.9){
-                    updateRating(+0.1,POSITION.ATT,startPlayersDefendingSide);
-                }
-                else if (rand > 0.65){
-                    updateRating(+0.1,POSITION.MID,startPlayersDefendingSide);
-                }
-                else updateRating(+0.1,POSITION.DEF,startPlayersDefendingSide);
-                double rand2 = Math.random();
-                if (rand2 > 0.9){
-                    updateRating(-0.05,POSITION.DEF,startPlayersAttackingSide);
-                }
-                else if (rand2 > 0.65){
-                    updateRating(+0.1,POSITION.MID,startPlayersAttackingSide);
-                }
-                else updateRating(+0.1,POSITION.ATT,startPlayersAttackingSide);
-
-            }
-
-            //injury
-            if (Math.random() < 0.005){
-                if (Math.random() > 0.15){ //attackingTeam
-                    startPlayersAttackingSide = updateTeamInjury(attackingTeam, startPlayersAttackingSide, min);
-                } else { // defendingTeam
-                    startPlayersDefendingSide = updateTeamInjury(defendingTeam, startPlayersDefendingSide, min);
+                //injury
+                if (Math.random() < 0.01) {
+                    if (Math.random() > 0.15) { //attackingTeam
+                        startPlayersAttackingSide = updateTeamInjury(attackingTeam, startPlayersAttackingSide, min);
+                    } else { // defendingTeam
+                        startPlayersDefendingSide = updateTeamInjury(defendingTeam, startPlayersDefendingSide, min);
+                    }
                 }
             }
         }
